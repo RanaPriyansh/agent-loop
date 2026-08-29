@@ -34,6 +34,7 @@ class Agent:
         """
         self.workspace_root = Path(workspace_root).resolve()
         self.test_command = test_command
+        self.target_files = target_files
         self.audit_log_path = self.workspace_root / audit_log_path
         
         self.tools = Tools(str(self.workspace_root), allowed_paths=target_files)
@@ -219,12 +220,14 @@ class Agent:
         Returns:
             Relative path to target file, or None if not identified
         """
+        # First, try to find file in error output using allowed_paths
         if self.tools.allowed_paths and len(self.tools.allowed_paths) > 0:
             for allowed_file in self.tools.allowed_paths:
                 filename = allowed_file.split("/")[-1]
                 if filename in error_output:
                     return allowed_file
         
+        # Second, parse pytest output for any .py file
         lines = error_output.split("\n")
         for line in lines:
             if ".py:" in line or ".py " in line:
@@ -233,5 +236,9 @@ class Agent:
                         filepath = part.split(":")[0]
                         if filepath.endswith(".py"):
                             return filepath
+        
+        # Finally, if we have target_files, return the first one as fallback
+        if self.target_files and len(self.target_files) > 0:
+            return self.target_files[0]
         
         return None

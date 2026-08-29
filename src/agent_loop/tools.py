@@ -145,17 +145,26 @@ class Tools:
             if char in command:
                 raise SecurityError(f"Dangerous shell character detected: {char}")
         
-        command_base = command.split()[0] if command.split() else ""
+        # Check for python -m pytest pattern (including absolute paths to python)
+        if "-m pytest" in command or "-m cargo" in command or "-m npm" in command:
+            parts = command.split()
+            if len(parts) >= 3 and parts[1] == "-m":
+                module_name = parts[2]
+                # Allow python/python3 -m pytest|cargo|npm
+                if module_name in ["pytest", "cargo", "npm"]:
+                    return True
         
+        # Check for direct command allowlist
         allowed = any(
             command.startswith(allowed_cmd) 
             for allowed_cmd in self.ALLOWED_TEST_COMMANDS
         )
         
         if not allowed:
+            command_base = command.split()[0] if command.split() else ""
             raise SecurityError(
                 f"Command not in allowlist: {command_base}. "
-                f"Allowed: {', '.join(self.ALLOWED_TEST_COMMANDS)}"
+                f"Allowed: {', '.join(self.ALLOWED_TEST_COMMANDS)} or <python> -m pytest"
             )
         
         return True
