@@ -37,6 +37,22 @@ def test_deterministic_planner_no_api_key_required():
     assert isinstance(fixed, str)
 
 
+def test_deterministic_planner_fixes_reverse_string():
+    """Test that deterministic planner can fix reverse_string bug."""
+    planner = Planner(use_llm=False)
+    
+    broken_code = """def reverse_string(s):
+    return s
+"""
+    
+    error = "AssertionError: assert 'hello' == 'olleh'"
+    
+    fixed = planner.plan_fix(error, broken_code, "string_reverser.py")
+    
+    assert "return s[::-1]" in fixed
+    assert "return s\n" not in fixed
+
+
 def test_llm_planner_requires_api_key():
     """Test that LLM planner requires API key."""
     import os

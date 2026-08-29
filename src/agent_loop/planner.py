@@ -72,6 +72,8 @@ class Planner:
                     current_function = 'multiply'
                 elif 'def divide(' in line:
                     current_function = 'divide'
+                elif 'def reverse_string(' in line:
+                    current_function = 'reverse_string'
                 elif line.strip().startswith('def '):
                     current_function = None
                 
@@ -83,6 +85,8 @@ class Planner:
                     fixed_line = line.replace('return a / b', 'return a * b')
                 elif current_function == 'divide' and 'return a * b' in line:
                     fixed_line = line.replace('return a * b', 'return a / b')
+                elif current_function == 'reverse_string' and 'return s' in line and 'return s[' not in line:
+                    fixed_line = line.replace('return s', 'return s[::-1]')
                 
                 fixed_lines.append(fixed_line)
             
