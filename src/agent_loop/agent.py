@@ -219,9 +219,19 @@ class Agent:
         Returns:
             Relative path to target file, or None if not identified
         """
+        if self.tools.allowed_paths and len(self.tools.allowed_paths) > 0:
+            for allowed_file in self.tools.allowed_paths:
+                filename = allowed_file.split("/")[-1]
+                if filename in error_output:
+                    return allowed_file
+        
         lines = error_output.split("\n")
         for line in lines:
-            if "calculator.py" in line:
-                return "fixtures/broken_code/calculator.py"
+            if ".py:" in line or ".py " in line:
+                for part in line.split():
+                    if part.endswith(".py") or ".py:" in part:
+                        filepath = part.split(":")[0]
+                        if filepath.endswith(".py"):
+                            return filepath
         
         return None

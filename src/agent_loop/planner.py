@@ -56,7 +56,7 @@ class Planner:
         
         This handles simple, predictable fixes without requiring an API.
         """
-        if "calculator.py" in filepath:
+        if filepath.endswith('.py'):
             lines = file_content.split('\n')
             fixed_lines = []
             current_function = None
